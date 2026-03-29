@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PlugHouseRunningKT</title>
+<script src="https://js.stripe.com/v3/"></script>
+
+<style>
+/* Styles modernes, couleurs Nike-like */
+body {margin:0; font-family: 'Arial', sans-serif; background:#f5f5f5; color:#111;}
+header {display:flex; justify-content:space-between; align-items:center; padding:20px; background:#111; color:white;}
+header h1 {margin:0; font-size:28px; letter-spacing:2px;}
+nav button {margin-left:10px; padding:8px 15px; border:none; border-radius:5px; cursor:pointer; background:#ff5a00; color:white; font-weight:bold; transition:0.3s;}
+nav button:hover {background:#ff8700;}
+
+.hero {height:60vh; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:40px; font-weight:bold; color:white; text-align:center; background:linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('https://images.unsplash.com/photo-1520975922215-230c2c52c7c1') center/cover no-repeat; text-shadow:2px 2px 5px #000;}
+.hero h2 {font-size:28px; margin-top:10px; font-weight:normal;}
+.hero p {font-size:16px; margin-top:10px; max-width:700px;}
+
+.container {padding:20px; max-width:1200px; margin:auto;}
+
+.products {display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:20px;}
+.product {background:white; padding:10px; border-radius:15px; transition:0.3s; box-shadow:0 4px 8px rgba(0,0,0,0.2);}
+.product:hover {transform:scale(1.05);}
+.product img {width:100%; border-radius:15px;}
+.product h3 {margin:10px 0 5px 0;}
+.product p {font-size:14px; color:#555;}
+.product strong {font-size:16px; color:#111;}
+.product button {margin-top:10px; background:#ff5a00; color:white; width:100%;}
+.product button:hover {background:#ff8700;}
+
+.admin, .login {margin-bottom:20px; background:white; padding:15px; border-radius:10px; box-shadow:0 2px 5px rgba(0,0,0,0.1);}
+.hidden {display:none;}
+.cart {position:fixed; right:0; top:0; width:300px; height:100%; background:#111; color:white; padding:15px; overflow:auto; box-shadow:-2px 0 10px rgba(0,0,0,0.3);}
+.cart button {width:100%; background:#ff5a00; color:white; margin-top:10px;}
+.cart button:hover {background:#ff8700;}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>PlugHouseRunningKT</h1>
+<nav>
+<button onclick="toggleCart()">Panier</button>
+</nav>
+</header>
+
+<div class="hero">
+<h1>Performance & Dépassement</h1>
+<h2>Repoussez vos limites avec les meilleurs équipements.</h2>
+<p>Retrouvez une sélection exclusive de pièces Nike et Under Armour conçues pour la victoire. Que ce soit sur le terrain ou à la salle, ne faites aucun compromis sur la performance.</p>
+</div>
+
+<div class="container">
+<div class="login" id="login">
+<h3>Admin</h3>
+<input type="password" id="password" placeholder="Mot de passe">
+<button onclick="login()">Connexion</button>
+</div>
+
+<div class="admin hidden" id="admin">
+<h3>Ajouter un produit</h3>
+<input id="name" placeholder="Nom">
+<textarea id="desc" placeholder="Description"></textarea>
+<input id="price" type="number" placeholder="Prix">
+<input id="image" type="file">
+<button onclick="addProduct()">Ajouter</button>
+</div>
+
+<h2>Collection</h2>
+<div class="products" id="products"></div>
+</div>
+
+<div class="cart hidden" id="cart">
+<h3>Panier</h3>
+<div id="cartItems"></div>
+<p>Total: <span id="total">0</span> €</p>
+<button onclick="pay()">Payer</button>
+</div>
+
+<script>
+let products = JSON.parse(localStorage.getItem('products')) || [];
+let cart = [];
+
+function save() {localStorage.setItem('products', JSON.stringify(products));}
+
+function login(){
+ if(document.getElementById('password').value === 'admin123'){
+  document.getElementById('admin').classList.remove('hidden');
+  document.getElementById('login').classList.add('hidden');
+ }
+}
+
+function addProduct(){
+ const reader = new FileReader();
+ const file = document.getElementById('image').files[0];
+ reader.onload = e => {
+  products.push({
+   name:name.value,
+   desc:desc.value,
+   price:price.value,
+   img:e.target.result
+  });
+  save(); display();
+  name.value=''; desc.value=''; price.value=''; image.value='';
+ };
+ reader.readAsDataURL(file);
+}
+
+function display(){
+ const container = document.getElementById('products');
+ container.innerHTML='';
+ products.forEach((p,i)=>{
+  container.innerHTML += `
+   <div class='product'>
+    <img src='${p.img}'>
+    <h3>${p.name}</h3>
+    <p>${p.desc}</p>
+    <strong>${p.price}€</strong><br>
+    <button onclick='addCart(${i})'>Ajouter au panier</button>
+   </div>`;
+ });
+}
+
+function addCart(i){cart.push(products[i]); updateCart();}
+
+function updateCart(){
+ let total=0; cartItems.innerHTML='';
+ cart.forEach(p=>{
+  total+=parseFloat(p.price);
+  cartItems.innerHTML += `<p>${p.name} - ${p.price}€</p>`;
+ });
+ totalEl = document.getElementById('total');
+ totalEl.innerText = total;
+}
+
+function toggleCart(){
+ document.getElementById('cart').classList.toggle('hidden');
+}
+
+const stripe = Stripe("pk_live_51TGOCDBpMjdEmwkVmzSadfwy16PKpNMjxmnxjZcWmUZ0yVyhZs3Z5LZzhaLpFDHexILT67L02eZimHTCwCqAs8GL00deRir5vr");
+
+function pay(){
+ alert("Paiement réel à configurer via Stripe");
+}
+
+display();
+</script>
+
+</body>
+</html>
